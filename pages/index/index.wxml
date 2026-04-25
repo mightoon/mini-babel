@@ -1,0 +1,111 @@
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <text class="header-title">智能翻译器</text>
+    <text class="header-subtitle">基于大模型的中英互译工具</text>
+  </view>
+
+  <!-- 输入卡片 -->
+  <view class="card">
+    <view class="card-header">
+      <view class="card-title">
+        <text class="icon">✏️</text>
+        <text>输入文本</text>
+      </view>
+      <view class="tag {{langClass}}">
+        <text>{{langIcon}}</text>
+        <text>{{langText}}</text>
+      </view>
+    </view>
+
+    <view class="card-body">
+      <textarea 
+        class="input-textarea"
+        placeholder="请输入要翻译的文本，支持中文和英文..."
+        maxlength="500"
+        bindinput="onInputChange"
+        value="{{inputText}}"
+      />
+      <view class="char-count">
+        <text class="{{charCount > 400 ? 'warning' : ''}}">{{charCount}}</text>
+        <text> / 500</text>
+      </view>
+
+      <view class="button-group">
+        <button class="btn btn-primary" bindtap="translate" disabled="{{isTranslating || !inputText.trim()}}">
+          <text class="btn-icon">🔄</text>
+          <text>{{isTranslating ? '翻译中...' : '翻译'}}</text>
+        </button>
+        <button class="btn btn-secondary" bindtap="clearInput">
+          <text class="btn-icon">🗑️</text>
+          <text>清空</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结果卡片 -->
+  <view class="card">
+    <view class="card-header">
+      <view class="card-title">
+        <text class="icon">📄</text>
+        <text>翻译结果</text>
+      </view>
+      <view class="action-btns" wx:if="{{translation}}">
+        <view class="icon-btn" bindtap="copyResult" title="复制结果">
+          <text>{{copied ? '✅' : '📋'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card-body">
+      <!-- 加载中 -->
+      <view class="loading-box" wx:if="{{isTranslating}}">
+        <view class="spinner"></view>
+        <text class="loading-text">正在翻译中...</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:elif="{{!translation && !errorMsg}}">
+        <text class="empty-icon">🌐</text>
+        <text class="empty-text">输入文本并点击翻译按钮获取结果</text>
+      </view>
+
+      <!-- 错误提示 -->
+      <view class="error-box" wx:elif="{{errorMsg}}">
+        <text class="error-text">⚠️ {{errorMsg}}</text>
+      </view>
+
+      <!-- 翻译结果 -->
+      <view class="translation-result" wx:elif="{{translation}}">
+        <!-- 翻译内容 -->
+        <view class="result-box">
+          <view class="result-title">翻译</view>
+          <view class="result-content">{{translation}}</view>
+        </view>
+
+        <!-- 例句 -->
+        <view wx:if="{{examples && examples.length > 0}}">
+          <view class="section-title">
+            <text class="icon">💬</text>
+            <text>例句</text>
+          </view>
+          <view class="example-item" wx:for="{{examples}}" wx:key="index">
+            <view class="example-number">{{index + 1}}</view>
+            <view class="example-original">{{item.original}}</view>
+            <view class="example-translated">{{item.translated}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部 -->
+  <view class="footer">
+    <text>Powered by 🤖 AI Translation</text>
+    <view class="api-status">
+      <text class="status-dot {{apiStatus}}">●</text>
+      <text>{{apiStatusText}}</text>
+    </view>
+  </view>
+</view>
